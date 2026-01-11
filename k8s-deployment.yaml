@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Nom du Deployment dans Kubernetes
+  name: demo-k8s-deployment
+  # Namespace où sera déployé le Deployment
+  namespace: lab-k8s
+  # Labels pour l'identification et la sélection
+  labels:
+    app: demo-k8s
+spec:
+  # Nombre de réplicas (pods) à créer
+  replicas: 2
+  # Sélecteur pour identifier les pods gérés par ce Deployment
+  selector:
+    matchLabels:
+      app: demo-k8s
+  # Template pour créer les pods
+  template:
+    metadata:
+      labels:
+        app: demo-k8s
+    spec:
+      containers:
+        - name: demo-k8s-container
+          # Image Docker à utiliser
+          image: demo-k8s:1.0.0
+          # Politique de pull d'image (IfNotPresent = utiliser l'image locale si disponible)
+          imagePullPolicy: IfNotPresent
+          # Port exposé par le conteneur
+          ports:
+            - containerPort: 8080
+          # Variables d'environnement
+          # Option 1: Variable directe (commentée car on utilise ConfigMap dans la version finale)
+          # env:
+          #   - name: APP_MESSAGE
+          #     value: "Hello from Kubernetes Deployment"
+          
+          # Option 2: Variable depuis ConfigMap (décommenter pour utiliser ConfigMap)
+          env:
+            - name: APP_MESSAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: demo-k8s-config
+                  key: app.message
+          
+          # Sonde de disponibilité (readiness probe)
+          # Vérifie si le pod est prêt à recevoir du trafic
+          readinessProbe:
+            httpGet:
+              path: /api/hello
+              port: 8080
+            initialDelaySeconds: 10  # Délai avant la première vérification
+            periodSeconds: 5          # Intervalle entre les vérifications
+          
+          # Sonde de vivacité (liveness probe)
+          # Vérifie si le pod est toujours vivant
+          livenessProbe:
+            httpGet:
+              path: /actuator/health  # Endpoint Actuator pour la santé
+              port: 8080
+            initialDelaySeconds: 20   # Délai avant la première vérification
+            periodSeconds: 10         # Intervalle entre les vérifications

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  # Nom de la ConfigMap
+  name: demo-k8s-config
+  # Namespace où sera créée la ConfigMap
+  namespace: lab-k8s
+data:
+  # Clé-valeur contenant le message de l'application
+  # Cette valeur sera injectée comme variable d'environnement APP_MESSAGE dans les pods
+  app.message: "Hello from ConfigMap in Kubernetes"
